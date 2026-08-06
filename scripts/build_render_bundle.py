@@ -16,7 +16,7 @@ Render 앱에서 사용:
   두 .js 파일을 Render 앱의 data/ 폴더에 복사 후, index.html의 mock 로드를
   Fineract 로드로 교체 (README.md 참조).
 """
-import argparse, json, sqlite3
+import argparse, json, re, sqlite3
 from pathlib import Path
 
 
@@ -142,6 +142,60 @@ def infer_format(profile: dict, distinct_sample: list) -> str | None:
     return None
 
 
+# ── 컬럼 → reftable 그룹 링크 등급 ───────────────────────────────────
+# 연결은 데이터에 선언돼 있지 않다(peek_reftable도 "이 컬럼→그룹 연결은 미선언"이라
+# 응답한다). 그래서 등급을 매겨 넘기고 확정은 소비자(Render)의 판단으로 남긴다.
+#
+# 2026-08-06 584 전수 실측으로 정한 규칙:
+#   · 값집합 매칭만으로는 변별력이 없다 — 218컬럼이 FK·감사 컬럼의 정수값이 enum 코드
+#     범위와 우연히 겹쳐 3개 이상 그룹에 걸린다. 오탐을 막는 것은 이름이지 값 개수가 아니다.
+#   · 그래서 초기안의 "값 3종 이상" 가드는 버린다. 그 가드는 오탐을 못 막으면서
+#     정탐을 19→7로 깎았다(이름이 완전히 같은 interest_method_enum 등이 값 1종이라 탈락).
+#   · 이름 매칭은 부분문자열이 아니라 정확 일치다. 부분문자열이면 sub_status가 status에 걸린다.
+#   · FK·감사 컬럼은 아예 제외한다. FK 값은 데이터가 늘면 바뀌므로 사전화 대상이 아니다.
+#
+# 남는 한계 — 이름이 같아도 테이블 맥락이 다르면 다른 코드 체계일 수 있다
+# (m_client_identifier.status vs 전역 status_enum). 기계로 가를 수 없어 등급만 준다.
+_AUDIT_COL = re.compile(
+    r"^(created_by|last_modified_by|created_on_utc|last_modified_on_utc|.*_userid)$")
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(s).lower())
+
+
+def _is_fk(orm_slot: dict) -> bool:
+    if not orm_slot or not orm_slot.get("present"):
+        return False
+    if orm_slot.get("join_column"):
+        return True
+    return any("ManyToOne" in a or "OneToOne" in a for a in orm_slot.get("annotations") or [])
+
+
+def _name_exact(col_name: str, group: str) -> bool:
+    c, g = _norm(col_name), _norm(group)
+    return c in (g, re.sub(r"enum$", "", g)) or re.sub(r"enum$", "", c) in (g, re.sub(r"enum$", "", g))
+
+
+def build_reftable_link(col_name: str, orm_slot: dict, profile_slot: dict, dump: dict) -> dict:
+    """{present, link, group, candidates} — rows는 담지 않는다(전역 dump에 있음)."""
+    if _is_fk(orm_slot) or _AUDIT_COL.match(col_name):
+        return {"present": False, "link": None,
+                "note": "FK·감사 컬럼 — 코드사전 대상이 아님(값은 데이터 증가에 따라 변함)"}
+    vals = [str(v) for v in (profile_slot.get("distinct_sample") or [])]
+    if not vals:
+        return {"present": False, "link": None}
+    inset = [g for g, rows in dump.items() if all(v in rows for v in vals)]
+    if not inset:
+        return {"present": False, "link": None}
+    exact = [g for g in inset if _name_exact(col_name, g)]
+    if len(exact) == 1:
+        return {"present": True, "link": "exact_name", "group": exact[0],
+                "candidates": [exact[0]]}
+    return {"present": True, "link": "value_only", "group": None,
+            "candidates": sorted(inset)}
+
+
 # ── reftable_dump 조립 ───────────────────────────────────────────────
 def build_reftable_dump(peek_reftable: dict) -> dict:
     """peek_reftable → Render reftable_dump 스키마.
@@ -201,6 +255,11 @@ def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
     columns = {}
     profiles = peek_profile.get("profiles", {}) if peek_profile else {}
 
+    # reftable_dump를 컬럼 루프보다 먼저 만든다 — 컬럼별 링크 등급 계산에 필요하다.
+    reftable_dump = build_reftable_dump(peek_reftable) if peek_reftable else {}
+    sqlite_path = str(Path(__file__).resolve().parents[1] / "data/fineract_3domain.sqlite")
+    augment_dump_with_code_value(reftable_dump, sqlite_path)
+
     for sc in slice_columns:
         table = sc["table"]
         col_name = sc["column"]
@@ -246,14 +305,9 @@ def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
             "archetype": render_arch,
             "schema": schema,
             "orm": orm_slot,
-            "reftable": {"present": False},  # 컬럼→그룹 연결 미선언, dig 대상
+            "reftable": build_reftable_link(col_name, orm_slot, profile_slot, reftable_dump),
             "profile": profile_slot,
         }
-
-    reftable_dump = build_reftable_dump(peek_reftable) if peek_reftable else {}
-    # sqlite m_code_value로 dump 증강 (CodeValue FK 라벨 조회 가능하게)
-    sqlite_path = str(Path(__file__).resolve().parents[1] / "data/fineract_3domain.sqlite")
-    augment_dump_with_code_value(reftable_dump, sqlite_path)
 
     return {"columns": columns, "reftable_dump": reftable_dump}
 
