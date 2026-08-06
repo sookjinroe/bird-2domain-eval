@@ -98,14 +98,48 @@ def build_profile_slot(profile: dict) -> dict:
     if dv:
         distinct_sample = [item["value"] for item in dv[:20]]
 
-    return {
+    slot = {
         "present": True,
         "cardinality": profile.get("distinct_count", 0),
         "distinct_sample": distinct_sample,
-        "inferred_format": None,  # 우리는 이 추론 안 함
+        "inferred_format": infer_format(profile, distinct_sample),
         "null_rate": profile.get("null_rate", 0) or 0,
         "top_values": top_values,
     }
+    # 고카디널리티(distinct_count > 20) 컬럼은 build_peek_profile.py가 distinct_values
+    # 대신 min/max/avg를 계산한다. 이전 빌더가 그것을 스키마에 옮기지 않아 584 중 119컬럼의
+    # 값 신호가 통째로 비어 있었다 — "신호가 없어서"가 아니라 "옮기지 않아서"였다.
+    # (2026-08-06 확인. format·aggregation 판정의 실데이터 근거가 이 셋이다)
+    for k in ("min", "max", "avg"):
+        if profile.get(k) is not None:
+            slot[k] = profile[k]
+    return slot
+
+
+# 저장 형식 추론 — 근거는 실데이터다.
+# distinct_sample이 있으면 그것을, 없으면 min/max를 본다(고카디널리티 컬럼).
+# 확신이 서는 형태만 이름을 붙이고 나머지는 None으로 둔다 — 틀린 형식은
+# NL2SQL이 날짜 리터럴을 잘못 만들게 하므로 빈 슬롯보다 해롭다.
+_FORMATS = [
+    ("YYYY-MM-DD", r"^\d{4}-\d{2}-\d{2}$"),
+    ("YYYY-MM-DD HH:MM:SS", r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}"),
+    ("YYYYMMDD", r"^\d{8}$"),
+    ("YYYYMM", r"^\d{6}$"),
+    ("email", r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
+]
+
+
+def infer_format(profile: dict, distinct_sample: list) -> str | None:
+    import re
+    vals = [v for v in (distinct_sample or []) if isinstance(v, str)]
+    if not vals:
+        vals = [v for v in (profile.get("min"), profile.get("max")) if isinstance(v, str)]
+    if not vals:
+        return None
+    for name, pat in _FORMATS:
+        if all(re.match(pat, v) for v in vals):
+            return name
+    return None
 
 
 # ── reftable_dump 조립 ───────────────────────────────────────────────
