@@ -269,22 +269,28 @@ def _name_exact(col_name: str, group: str) -> bool:
 
 
 def build_reftable_link(col_name: str, orm_slot: dict, profile_slot: dict, dump: dict) -> dict:
-    """{present, link, group, candidates} — rows는 담지 않는다(전역 dump에 있음)."""
+    """{present, link, group, candidates} — rows는 담지 않는다(전역 dump에 있음).
+
+    present는 **"선언된 연결이 있는가"**라는 원래 사실을 유지한다. Fineract는 컬럼→그룹
+    연결을 어디에도 선언하지 않으므로 584개 전부 False다. 우리가 계산한 것은 link 필드에
+    따로 담는다 — 원래 사실은 원래 자리에, 계산한 것은 새 자리에.
+    (한때 present를 "링크 계산됨"으로 전용했다가 peek_reftable의 column_linked가 true인데
+     note는 "미선언"이라고 말하는 모순을 만들었다. 2026-08-06 되돌림)
+    """
+    base = {"present": False}          # 선언된 연결 없음 — 코퍼스의 사실
     if _is_fk(orm_slot) or _AUDIT_COL.match(col_name):
-        return {"present": False, "link": None,
+        return {**base, "link": None,
                 "note": "FK·감사 컬럼 — 코드사전 대상이 아님(값은 데이터 증가에 따라 변함)"}
     vals = [str(v) for v in (profile_slot.get("distinct_sample") or [])]
     if not vals:
-        return {"present": False, "link": None}
+        return {**base, "link": None}
     inset = [g for g, rows in dump.items() if all(v in rows for v in vals)]
     if not inset:
-        return {"present": False, "link": None}
+        return {**base, "link": None}
     exact = [g for g in inset if _name_exact(col_name, g)]
     if len(exact) == 1:
-        return {"present": True, "link": "exact_name", "group": exact[0],
-                "candidates": [exact[0]]}
-    return {"present": True, "link": "value_only", "group": None,
-            "candidates": sorted(inset)}
+        return {**base, "link": "exact_name", "group": exact[0], "candidates": [exact[0]]}
+    return {**base, "link": "value_only", "group": None, "candidates": sorted(inset)}
 
 
 # ── reftable_dump 조립 ───────────────────────────────────────────────
