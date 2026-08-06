@@ -423,7 +423,9 @@ def build_corpus(corpus_root: Path, include_extensions=(".java", ".xml", ".sql")
         if f.is_file() and f.suffix in include_extensions:
             try:
                 # 상대 경로 (corpus/... 형태로 유지, Render 앱과 일치)
-                rel = f"corpus/{f.relative_to(corpus_root)}"
+                # as_posix() 필수 — Windows에서 빌드하면 백슬래시가 섞여
+                # 코퍼스 키(슬래시)와 enum source 경로가 어긋난다. read_file 대조가 깨진다.
+                rel = f"corpus/{f.relative_to(corpus_root).as_posix()}"
                 corpus[rel] = f.read_text(encoding="utf-8", errors="replace")
             except Exception as e:
                 print(f"[warn] {f}: {e}")
