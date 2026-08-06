@@ -142,6 +142,97 @@ def infer_format(profile: dict, distinct_sample: list) -> str | None:
     return None
 
 
+# ── ⑤-a 코퍼스 enum 정의 인덱스 ──────────────────────────────────────
+# 이름 일치 경로로 enum 선언을 찾아 정의 전문을 담고, 못 찾으면 후보를 근거와 함께 넘긴다.
+#
+# 이것은 "부재 증명"이 아니다. found:false는 "이 컬럼의 코드 정의가 어디에도 없다"가
+# 아니라 "java_type/field 이름과 일치하는 선언이 없다 = 싼 경로가 닫혔다"만 뜻한다.
+# 넓은 부재는 폐포 크롤(⑤-b)이 들어와야 주장할 수 있다.
+#
+# 2026-08-06 584 전수 실측:
+#   코드값 보유 enum 타입 87 · 컬럼 도달 20(java_type 12 + field 8)
+#   후보 랭킹 정답 포함률이 top-3에서 50%로 포화 — 상한을 5·10으로 늘려도 오르지 않는다.
+#   그래서 상한은 3이고, 유사도 0.5 이하(weak)는 담지 않는다(순수 노이즈).
+#   부피는 제약이 아니다: 후보 75컬럼 평균 256자 · 정의 전문 20컬럼 평균 576자.
+ENUM_CANDIDATE_CAP = 3
+ENUM_LOW_SIM = 0.5
+
+# 값 라벨은 사람이 읽는 문자열이 아니라 i18n 메시지 키다(loanStatus.approved 형태).
+# 사람 라벨은 리소스 번들에 있고 코퍼스에 없다 — 한글이 등장하는 코퍼스 파일은 0/2063이다.
+ENUM_LABEL_NOTE = "values[].key는 i18n 메시지 키다. 사람이 읽는 라벨은 리소스 번들에 있고 코퍼스에 없다."
+
+_ENUM_DECL = re.compile(r"\benum\s+([A-Z][A-Za-z0-9_]*)")
+_ENUM_CONST = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*\(\s*(-?\d+)\s*(?:,\s*"([^"]*)")?', re.M)
+
+
+def build_enum_index(corpus: dict) -> tuple:
+    """corpus → ({type: {file, values}}, {file: [type]}). 코드값 2개 이상인 enum만."""
+    idx, by_file = {}, {}
+    for path, src in corpus.items():
+        here = []
+        for m in _ENUM_DECL.finditer(src):
+            name = m.group(1)
+            end = src.find("\n}", m.start())
+            body = src[m.start(): end + 2 if end > 0 else len(src)]
+            vals = [{"code": c[1], "constant": c[0], "key": c[2] or None}
+                    for c in _ENUM_CONST.findall(body)]
+            if len(vals) >= 2:
+                idx.setdefault(name, {"file": path, "values": vals})
+                here.append(name)
+        if here:
+            by_file[path] = here
+    return idx, by_file
+
+
+def _bigram_sim(a: str, b: str) -> float:
+    A, B = _norm(a), _norm(b)
+    gb = {B[i:i + 2] for i in range(len(B) - 1)}
+    ga = {A[i:i + 2] for i in range(len(A) - 1)}
+    return (len(gb & ga) / len(gb)) if gb else 0.0
+
+
+def build_enum_slot(orm_slot: dict, corpus: dict, idx: dict, by_file: dict) -> dict:
+    """{definition: {...}, candidates: [...]} — ⑤-a."""
+    jt = (orm_slot or {}).get("java_type")
+    fld = (orm_slot or {}).get("field")
+    searched = []
+    if jt:
+        searched.append(f"java_type={jt}")
+    if fld:
+        searched.append(f"field={fld} → {fld[:1].upper() + fld[1:]}")
+
+    # 1) 이름 정확 일치 → 정의 전문
+    for name, why in ((jt, f"java_type={jt} 정확 일치"),
+                      (fld and fld[:1].upper() + fld[1:], f"field={fld} 정확 일치")):
+        if name and name in idx:
+            e = idx[name]
+            return {"definition": {"found": True, "type": name, "source": e["file"],
+                                   "matched_by": why, "values": e["values"],
+                                   "label_note": ENUM_LABEL_NOTE},
+                    "candidates": []}
+
+    # 2) 못 찾으면 후보 — field 이름이 등장하는 파일의 enum을 이름 유사도로 정렬
+    cands = []
+    if fld:
+        seen = set()
+        for path, names in by_file.items():
+            if fld not in corpus.get(path, ""):
+                continue
+            for n in names:
+                if n in seen:
+                    continue
+                seen.add(n)
+                s = _bigram_sim(fld, n)
+                if s > ENUM_LOW_SIM:
+                    cands.append({"type": n, "strength": "low", "_s": s,
+                                  "matched_by": f"field={fld} 가 {n} 선언 파일에 등장 (이름 유사도 {s:.2f})"})
+        cands.sort(key=lambda x: -x["_s"])
+        cands = [{k: v for k, v in c.items() if k != "_s"} for c in cands[:ENUM_CANDIDATE_CAP]]
+    return {"definition": {"found": False, "searched": searched,
+                           "note": "이름이 일치하는 enum 선언 없음 — 다른 이름의 정의가 있을 수 있다(폐포 미탐색)"},
+            "candidates": cands}
+
+
 # ── 컬럼 → reftable 그룹 링크 등급 ───────────────────────────────────
 # 연결은 데이터에 선언돼 있지 않다(peek_reftable도 "이 컬럼→그룹 연결은 미선언"이라
 # 응답한다). 그래서 등급을 매겨 넘기고 확정은 소비자(Render)의 판단으로 남긴다.
@@ -236,7 +327,8 @@ def augment_dump_with_code_value(dump: dict, sqlite_path: str) -> dict:
 
 # ── column ID 조립 ────────────────────────────────────────────────────
 def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
-                       sqlite_schema) -> dict:
+                       
+                       sqlite_schema, corpus=None) -> dict:
     """SIGNAL_STORE 조립."""
     # peek_orm entity 조회 인덱스 (table_name → entity)
     ent_by_table = {}
@@ -259,6 +351,10 @@ def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
     reftable_dump = build_reftable_dump(peek_reftable) if peek_reftable else {}
     sqlite_path = str(Path(__file__).resolve().parents[1] / "data/fineract_3domain.sqlite")
     augment_dump_with_code_value(reftable_dump, sqlite_path)
+
+    # ⑤-a: 코퍼스 enum 정의 인덱스 (코드값 2개 이상인 선언만)
+    enum_idx, enum_by_file = build_enum_index(corpus or {})
+    print(f"  enum 인덱스: {len(enum_idx)} 타입 (코드값 보유)")
 
     for sc in slice_columns:
         table = sc["table"]
@@ -306,6 +402,7 @@ def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
             "schema": schema,
             "orm": orm_slot,
             "reftable": build_reftable_link(col_name, orm_slot, profile_slot, reftable_dump),
+            "enum": build_enum_slot(orm_slot, corpus or {}, enum_idx, enum_by_file),
             "profile": profile_slot,
         }
 
@@ -537,10 +634,17 @@ def main():
     sqlite_schema = load_sqlite_schema(str(root / "data/fineract_3domain.sqlite"))
     print(f"  sqlite 테이블: {len(sqlite_schema)}")
 
+    # CORPUS 조립 — SIGNAL_STORE보다 먼저 읽는다(⑤-a enum 인덱스가 코퍼스를 필요로 한다)
+    print("\n[3/5] CORPUS 조립...")
+    corpus = build_corpus(root / "corpus")
+    total_size = sum(len(v) for v in corpus.values())
+    print(f"  파일: {len(corpus)}")
+    print(f"  총 크기: {total_size/1024/1024:.1f} MB (텍스트)")
+
     # SIGNAL_STORE 조립
-    print("\n[3/5] SIGNAL_STORE 조립...")
+    print("\n[4/5] SIGNAL_STORE 조립...")
     signal_store = build_signal_store(
-        slice_columns, peek_orm, peek_profile, peek_reftable, sqlite_schema
+        slice_columns, peek_orm, peek_profile, peek_reftable, sqlite_schema, corpus
     )
     print(f"  columns: {len(signal_store['columns'])}")
     print(f"  reftable_dump: {len(signal_store['reftable_dump'])} 그룹")
@@ -548,13 +652,9 @@ def main():
     from collections import Counter
     arch_dist = Counter(c["archetype"] for c in signal_store["columns"].values())
     print(f"  archetype 분포: {dict(arch_dist)}")
-
-    # CORPUS 조립
-    print("\n[4/5] CORPUS 조립...")
-    corpus = build_corpus(root / "corpus")
-    total_size = sum(len(v) for v in corpus.values())
-    print(f"  파일: {len(corpus)}")
-    print(f"  총 크기: {total_size/1024/1024:.1f} MB (텍스트)")
+    ed = [c for c in signal_store["columns"].values() if c.get("enum", {}).get("definition", {}).get("found")]
+    ec = [c for c in signal_store["columns"].values() if c.get("enum", {}).get("candidates")]
+    print(f"  enum 정의 확정: {len(ed)} · 후보 보유: {len(ec)}")
 
     # JS 파일 출력
     print("\n[5/5] JS 파일 출력...")
