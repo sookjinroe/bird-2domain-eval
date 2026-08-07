@@ -105,8 +105,10 @@ def seed_terms(cid: str, orm: dict, enum_types=None) -> list:
             out |= {base, snake_to_camel(base)}
     if orm.get("field"):
         out.add(orm["field"])
+    # CodeValue 는 코드값 FK 10컬럼 전부의 java_type 이라 시드로 쓰면 같은 일반 파일
+    # 8개를 모든 컬럼에 붙인다. 컬럼을 가르지 못하는 이름은 시드가 아니다 — Long·String 과 같다.
     if orm.get("java_type") and orm["java_type"] not in ("Long", "Integer", "String",
-                                                          "Boolean", "BigDecimal"):
+                                                          "Boolean", "BigDecimal", "CodeValue"):
         out.add(orm["java_type"])
     out.add(table)
     seeds = {t for t in out if len(t) >= 4}
@@ -313,8 +315,16 @@ def build_pack(cid: str, store: dict, corpus: dict, enum_types=None) -> dict:
     dump = store.get("reftable_dump") or {}
     if rt.get("candidates"):
         pack["reftable"]["definitions"] = {g: dump[g] for g in rt["candidates"] if g in dump}
-    # ③ — FK·감사 컬럼은 폐포를 만들지 않는다
-    if rt.get("note"):
+    # ③ — 참조·감사 컬럼은 폐포를 만들지 않는다. 코드값 FK는 예외다.
+    #
+    # 코드값 FK도 한때 함께 생략했는데, 그 10컬럼의 산출이 전부 나빴다(2026-08-06).
+    # 재료를 통째로 빼앗긴 모델이 note 문구만 붙들고 "고정된 코드 체계가 아니다" 같은
+    # 거짓 서술을 지어냈다. 라벨 행은 코퍼스 밖이라 어차피 codedict 는 못 채우지만,
+    # 참조하는 코드 그룹의 이름은 코퍼스에 있다 —
+    #   ClientApiConstants.GENDER = "Gender"  ·  Client.updateGender(CodeValue gender)
+    # 그룹 이름에 닿으면 "무엇을 물어야 하는지"를 적을 수 있고, 그게 이 컬럼들에서
+    # 재료로 낼 수 있는 최선이다.
+    if rt.get("note") and rt.get("kind") != "codevalue_fk":
         pack["closure"] = {"skipped": True, "reason": rt["note"]}
     else:
         pack["closure"] = build_closure(cid, orm, corpus, enum_types)

@@ -263,12 +263,49 @@ def _is_fk(orm_slot: dict) -> bool:
     return any("ManyToOne" in a or "OneToOne" in a for a in orm_slot.get("annotations") or [])
 
 
+def _is_codevalue_fk(orm_slot: dict) -> bool:
+    """CodeValue 를 가리키는 FK는 다른 FK와 성질이 반대다.
+
+    m_loan.client_id 는 대출이 늘면 값이 늘어나는 참조다. 반면 m_client.gender_cv_id 는
+    m_code_value 의 시드 행을 가리키며, 값은 코드 체계가 개정되지 않는 한 고정이다.
+    실측(2026-08-06)이 이를 뒷받침한다 — _cv_id 10컬럼의 실데이터가 서로 겹치지 않는
+    연속 블록이었다(Gender {15,16} · ClientClassification {17..20} · 사유코드 {21..28}).
+
+    이 둘을 한 문장("값은 데이터 증가에 따라 변함")으로 묶었더니 산출이 틀렸다. 모델이
+    지시를 지키느라 "고정된 코드 체계가 아니므로 사전 매핑이 불가능"이라고 썼는데,
+    m_code_value 시드에 대해 이는 사실이 아니다. 빈 슬롯보다 거짓 문장이 나쁘다.
+
+    그리고 이 컬럼들은 라벨에 닿을 수 있다. augment_dump_with_code_value 가 m_code_value
+    를 이미 dump 에 넣어두는데(Gender={15:남성,16:여성}), FK 라는 이유로 일찍 return 하는
+    바람에 연결을 시도조차 하지 않고 있었다."""
+    return bool(orm_slot) and orm_slot.get("java_type") == "CodeValue"
+
+
+def _codevalue_group(vals: list, cv_groups: dict) -> list:
+    """코드값 FK 의 실데이터가 통째로 들어가는 코드 그룹을 찾는다.
+
+    일반 enum 에는 값집합 매칭을 쓰지 않는다 — {0,1,2} 를 쓰는 코드 체계가 널려 있어
+    변별력이 없기 때문이다(그래서 _name_exact 가 필요했다). 코드값 FK 는 반대다:
+    m_code_value.id 는 그룹을 가로질러 하나의 시퀀스라 값이 겹치지 않는다.
+    실측(2026-08-06) — 라벨 46행의 id 46개가 전부 유일했고, 코드값 FK 12컬럼 중 10개가
+    정확히 한 그룹에만 걸렸다(Gender {15,16} · ClientClassification {17..20} · …).
+    나머지 2개는 실데이터가 없거나(전량 NULL) 코드값 id 가 아니어서 걸리지 않는다 —
+    그것도 정확한 결과다.
+
+    이름으로는 이만큼 안 된다: closure_reason_cv_id 의 그룹은 ClientClosureReason 이고
+    client_type_cv_id 의 그룹은 ClientTypeCategory 라, 이름 규칙으로 유도되지 않는다."""
+    if not vals:
+        return []
+    return sorted(g for g, rows in cv_groups.items() if all(v in rows for v in vals))
+
+
 def _name_exact(col_name: str, group: str) -> bool:
     c, g = _norm(col_name), _norm(group)
     return c in (g, re.sub(r"enum$", "", g)) or re.sub(r"enum$", "", c) in (g, re.sub(r"enum$", "", g))
 
 
-def build_reftable_link(col_name: str, orm_slot: dict, profile_slot: dict, dump: dict) -> dict:
+def build_reftable_link(col_name: str, orm_slot: dict, profile_slot: dict, dump: dict,
+                        cv_groups: dict = None) -> dict:
     """{present, link, group, candidates} — rows는 담지 않는다(전역 dump에 있음).
 
     present는 **"선언된 연결이 있는가"**라는 원래 사실을 유지한다. Fineract는 컬럼→그룹
@@ -278,9 +315,21 @@ def build_reftable_link(col_name: str, orm_slot: dict, profile_slot: dict, dump:
      note는 "미선언"이라고 말하는 모순을 만들었다. 2026-08-06 되돌림)
     """
     base = {"present": False}          # 선언된 연결 없음 — 코퍼스의 사실
+    if _is_codevalue_fk(orm_slot):
+        vals = [str(v) for v in (profile_slot.get("distinct_sample") or [])]
+        hit = _codevalue_group(vals, cv_groups or {})
+        if len(hit) == 1:
+            return {**base, "link": "codevalue_ids", "kind": "codevalue_fk",
+                    "group": hit[0], "candidates": [hit[0]],
+                    "note": "코드값 FK — 고정된 코드 그룹을 참조한다. 실데이터가 이 그룹의 "
+                            "코드값 번호와 통째로 맞아떨어진다(번호는 그룹을 가로질러 유일하다)."}
+        return {**base, "link": None, "kind": "codevalue_fk",
+                "candidates": hit,
+                "note": "코드값 FK — 고정된 코드 그룹을 참조하나, 어느 그룹인지 "
+                        "실데이터로 좁혀지지 않았다(값이 없거나 여러 그룹에 걸린다)."}
     if _is_fk(orm_slot) or _AUDIT_COL.match(col_name):
-        return {**base, "link": None,
-                "note": "FK·감사 컬럼 — 코드사전 대상이 아님(값은 데이터 증가에 따라 변함)"}
+        return {**base, "link": None, "kind": "entity_fk",
+                "note": "참조·감사 컬럼 — 코드사전 대상이 아님(값은 데이터 증가에 따라 늘어남)"}
     vals = [str(v) for v in (profile_slot.get("distinct_sample") or [])]
     if not vals:
         return {**base, "link": None}
@@ -311,9 +360,14 @@ def augment_dump_with_code_value(dump: dict, sqlite_path: str) -> dict:
        Fineract의 r_enum_value(정적 XML)와 별개로, m_code_value는 우리 시드 및
        Fineract 초기 데이터가 담기는 DB reference. Render가 CodeValue FK
        (client_type_cv_id 등)의 라벨을 조회할 수 있게 노출.
-       그룹명: m_code.code_name, 키: m_code_value.id, 값: m_code_value.code_value"""
+       그룹명: m_code.code_name, 키: m_code_value.id, 값: m_code_value.code_value
+
+       반환은 **여기서 온 그룹의 이름 집합**이다. 코드값 FK 의 링크는 이 부분집합
+       안에서만 값집합 매칭을 하기 때문이다(_codevalue_group 주석 참조) — r_enum_value
+       그룹까지 섞으면 겹치는 정수값 때문에 다시 변별력을 잃는다."""
     import sqlite3
     conn = sqlite3.connect(sqlite_path)
+    cv_groups = {}
     try:
         q = ("SELECT c.code_name, cv.id, cv.code_value "
              "FROM m_code_value cv JOIN m_code c ON cv.code_id = c.id "
@@ -322,13 +376,15 @@ def augment_dump_with_code_value(dump: dict, sqlite_path: str) -> dict:
         for code_name, cv_id, cv_value in conn.execute(q):
             if not code_name or not cv_value: continue
             dump.setdefault(code_name, {})[str(cv_id)] = cv_value
+            cv_groups.setdefault(code_name, {})[str(cv_id)] = cv_value
             added += 1
-        print(f"  [i] m_code_value 통합: {added}개 라벨을 reftable_dump에 추가")
+        print(f"  [i] m_code_value 통합: {added}개 라벨을 reftable_dump에 추가 "
+              f"({len(cv_groups)} 그룹)")
     except sqlite3.OperationalError as e:
         print(f"  [!] m_code_value 조회 실패: {e}")
     finally:
         conn.close()
-    return dump
+    return cv_groups
 
 
 # ── column ID 조립 ────────────────────────────────────────────────────
@@ -356,7 +412,7 @@ def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
     # reftable_dump를 컬럼 루프보다 먼저 만든다 — 컬럼별 링크 등급 계산에 필요하다.
     reftable_dump = build_reftable_dump(peek_reftable) if peek_reftable else {}
     sqlite_path = str(Path(__file__).resolve().parents[1] / "data/fineract_3domain.sqlite")
-    augment_dump_with_code_value(reftable_dump, sqlite_path)
+    cv_groups = augment_dump_with_code_value(reftable_dump, sqlite_path)
 
     # ⑤-a: 코퍼스 enum 정의 인덱스 (코드값 2개 이상인 선언만)
     enum_idx, enum_by_file = build_enum_index(corpus or {})
@@ -407,7 +463,8 @@ def build_signal_store(slice_columns, peek_orm, peek_profile, peek_reftable,
             "archetype": render_arch,
             "schema": schema,
             "orm": orm_slot,
-            "reftable": build_reftable_link(col_name, orm_slot, profile_slot, reftable_dump),
+            "reftable": build_reftable_link(col_name, orm_slot, profile_slot, reftable_dump,
+                                            cv_groups),
             "enum": build_enum_slot(orm_slot, corpus or {}, enum_idx, enum_by_file),
             "profile": profile_slot,
         }
