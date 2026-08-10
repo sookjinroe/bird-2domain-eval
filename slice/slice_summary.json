@@ -1,22 +1,32 @@
 {
   "target_domains": [
+    "portfolio.loanaccount",
     "portfolio.client",
-    "portfolio.savings",
-    "portfolio.loanaccount"
+    "portfolio.savings"
   ],
-  "population_total": 750,
-  "population_evaluable": 690,
+  "population_total": 859,
+  "population_evaluable": 787,
   "population_archetype_distribution": {
-    "trivial": 398,
-    "collision-crux": 61,
+    "lineage": 111,
+    "trivial": 470,
+    "exclude": 72,
+    "technical": 91,
+    "collision-crux": 64,
     "reftable-link": 12,
-    "exclude": 60,
-    "technical": 87,
-    "enum-clean": 19,
-    "unclassified": 6,
-    "lineage": 107
+    "enum-clean": 32,
+    "unclassified": 7
   },
   "population_domain_archetype_matrix": {
+    "portfolio.loanaccount": {
+      "trivial": 177,
+      "exclude": 38,
+      "collision-crux": 17,
+      "technical": 50,
+      "enum-clean": 19,
+      "reftable-link": 4,
+      "unclassified": 2,
+      "lineage": 82
+    },
     "portfolio.client": {
       "trivial": 38,
       "collision-crux": 2,
@@ -31,36 +41,28 @@
       "collision-crux": 42,
       "lineage": 25,
       "unclassified": 4
-    },
-    "portfolio.loanaccount": {
-      "trivial": 177,
-      "exclude": 38,
-      "collision-crux": 17,
-      "technical": 50,
-      "enum-clean": 19,
-      "reftable-link": 4,
-      "unclassified": 2,
-      "lineage": 82
     }
   },
-  "slice_size": 150,
+  "slice_size": 151,
   "slice_archetype_distribution": {
-    "collision-crux": 61,
-    "enum-clean": 19,
+    "collision-crux": 64,
+    "enum-clean": 32,
     "reftable-link": 12,
-    "trivial": 39,
-    "lineage": 10,
-    "technical": 8,
+    "trivial": 29,
+    "lineage": 7,
+    "technical": 6,
     "unclassified": 1
   },
   "slice_domain_distribution": {
-    "portfolio.loanaccount": 60,
-    "portfolio.client": 26,
-    "portfolio.savings": 64
+    "portfolio.loanaccount": 57,
+    "portfolio.client": 22,
+    "portfolio.savings": 56,
+    "portfolio.loanproduct": 15,
+    "organisation": 1
   },
   "selection_strategy_counts": {
-    "critical-include": 92,
-    "stratified": 58
+    "critical-include": 108,
+    "stratified": 43
   },
-  "note": "Í≤∞Ï†ï archetype (collision-crux / enum-clean / reftable-link)ÏùÄ Ï†ÑÏàò Ìè¨Ìï®. ÎπÑÍ≤∞Ï†ï (trivial / lineage / technical)ÏùÄ Î™®ÏßëÎã® ÎπÑÏú®Î°ú stratified sampling."
+  "note": "∞·¡§ archetype (collision-crux / enum-clean / reftable-link)¿∫ ¿¸ºˆ ∆˜«‘. ∫Ò∞·¡§ (trivial / lineage / technical)¿∫ ∏¡˝¥‹ ∫Ò¿≤∑Œ stratified sampling."
 }

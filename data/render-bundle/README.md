@@ -4,7 +4,7 @@ Render 앱(sookjinroe/semantic-layer-enrich-demo-v1)에서 Fineract 데이터로
 
 ## 파일
 
-- `signal-store-fineract.js` — `window.SIGNAL_STORE` (584개 컬럼, 29개 테이블, 43개 reftable 그룹)
+- `signal-store-fineract.js` — `window.SIGNAL_STORE` (679개 컬럼, 32개 테이블, 43개 reftable 그룹)
 - `corpus-index-fineract.js` — `window.CORPUS` (2063개 파일)
 - `render-meta-fineract.js` — Fineract용 TABLE_LABEL·TABLE_ORDER 오버라이드 (Render 앱의 mock 6개 테이블 하드코딩을 Fineract 24개 테이블로 교체)
 
@@ -93,5 +93,5 @@ Fineract의 `r_enum_value` 데이터를 `reftable_dump`(전역)에 담음. 컬�
 
 ## 슬라이스 컬럼 필터링
 
-슬라이스 151 컬럼 중 실제 DB 컬럼이 있는 584개만 SIGNAL_STORE에 포함.
+슬라이스 151 컬럼 중 실제 DB 컬럼이 있는 679개만 SIGNAL_STORE에 포함.
 나머지는 `Set<X>` 같은 컬렉션 필드로 실제 DB 컬럼이 없어 평가 대상 아님.

@@ -34,6 +34,39 @@ TARGET_DOMAINS = {
     "portfolio.client",
 }
 
+# 도메인 밖 차원 테이블 (2026-08-10) --------------------------------------
+# 3도메인 스코핑은 "에이전트가 레이어를 만들 수 있는가"를 물을 때의 범위였다. 질문이
+# "만든 레이어로 답할 수 있는가"로 바뀌면서 범위 기준도 바뀐다.
+#
+# 소비 프롬프트 P2 는 "질문의 고유명사는 이름 컬럼(name·display_name)을 가진 차원
+# 테이블에서 실측 조회로 확정하라"고 지시한다. 그 지시가 성립하려면 그 테이블이
+# 카탈로그에 있어야 하는데, 상품명·지점명·직원명이 어디에도 없었다. 세계 DB 에는
+# 실재한다 — 긴급대출·소액대출·일반대출·주택대출, 강남지점·부산지점, 김철수·이영희.
+# 그래서 search("소액대출")이 대출을 공유하는 일반 용어만 돌려주고, search("부산")은
+# 0건이었다. 골든 9문항(M11·PN01~04·AM01·AM02·AN06·JG04)이 이 경로에서 막혔다.
+#
+# 선별 기준 — 골든이 아니라 P2 가 요구하는 최소 조건이다. 골든이 슬라이스를 정의하면
+# 순환이 된다:
+#     FK 로 참조당함  ∧  이름 컬럼 보유  ∧  행 > 0
+#         m_office        5행 · name         · FK 12
+#         m_product_loan  4행 · name         · FK  2
+#         m_staff         8행 · display_name · FK 11
+#
+# 기준에 걸리지 않아 뺀 것:
+#   m_payment_type  이름 컬럼 없음 · FK 0. 게다가 BD04 골든이 "Fineract 는 3 도메인만
+#                   다룸 · 카드 도메인 없음 · cannot_answer 정답"이라, 결제 재료가
+#                   생기면 그 문항이 깨진다. 결손이 정답인 문항을 보호한다.
+#   m_code/m_code_value  이름 컬럼 없음. codedict 가 이미 137컬럼에 값↔라벨을 담고 있어
+#                   중복이다. 넣으려면 "codedict 로 안 풀리는 것"을 먼저 특정해야 한다.
+#   m_currency·m_role·m_organisation_currency  FK 참조 0 — 아무도 가리키지 않는다.
+#   m_appuser       FK 47 로 최다지만 그 참조가 전부 감사 컬럼(created_by·lastmodifiedby_id)
+#                   에서 나오고, 그 컬럼들은 슬라이스 규약상 제외 대상이다. 허수다.
+#
+# 편입 단위는 기존 규약과 같다 — 테이블 통째로 들어오고 PK·감사 보일러플레이트만 빠진다
+# (기존 29 테이블도 전량 편입 0개지만 빠진 것은 id·version·createdby_id 류뿐이다).
+# 컬럼을 골라 넣으면 지도가 "m_product_loan (4)" 라고 거짓을 말하게 된다.
+DIMENSION_TABLES = {"m_office", "m_product_loan", "m_staff"}
+
 # 휴리스틱 ----------------------------------------------------------------
 TYPE_TRIVIAL = {"LocalDate","LocalDateTime","OffsetDateTime","Date","BigDecimal","String","Long","Boolean","Integer","Short"}
 TYPE_PRIMITIVE_NUMERIC = {"Integer","Long","BigDecimal","Short"}
@@ -146,7 +179,8 @@ def main():
     drift_count = 0
     for e in orm["entities"]:
         dom = package_domain(e["fqn"])
-        if dom not in TARGET_DOMAINS: continue
+        is_dim = e["table_name"] in DIMENSION_TABLES
+        if dom not in TARGET_DOMAINS and not is_dim: continue
         for f in e["fields"]:
             arch, reason = classify(f)
             col_name = (f.get("column") or {}).get("name") or (f.get("join_column") or {}).get("name") or ""
@@ -170,6 +204,10 @@ def main():
                 "relationship": f.get("relationship"),
                 "is_id": f.get("is_id"),
                 "source_file": e["source_file"],
+                # 슬라이스 세대. 1 = 3도메인 스코핑(584), 2 = 차원 테이블 편입(2026-08-10).
+                # 검산기·벤치가 신구를 분리 집계할 수 있어야 기존 기준선(C5 등 584 기준)과
+                # 비교가 끊기지 않는다.
+                "slice_gen": 2 if is_dim else 1,
                 "selected": False,
                 "selection_strategy": None,
             })
@@ -336,7 +374,8 @@ print(f"\n[역방향 정합] DB에 있고 후보에 없는 컬럼: 도메인 {le
 if _blind_dom:
     print("  도메인 잔여 (검토 필요):", _blind_dom[:10], "..." if len(_blind_dom) > 10 else "")
 try:
-    _metrics = json.load(open("signals/metrics.json"))["metrics"]
+    # encoding 명시 — 없으면 Windows 기본 cp949 로 열려 한글이 든 이 파일에서 죽는다.
+    _metrics = json.load(open("signals/metrics.json", encoding="utf-8"))["metrics"]
     _cand_names = {c for _, c in _cand}
     _viol = []
     for _m in _metrics:

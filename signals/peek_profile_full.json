@@ -1,8 +1,296 @@
 {
   "source": "static profile from data/fineract_3domain.sqlite (pilot)",
-  "slice_columns_profiled": 584,
+  "slice_columns_profiled": 679,
   "slice_columns_missing_table": 0,
   "profiles": {
+    "m_office.parent_id": {
+      "row_count": 5,
+      "null_count": 5,
+      "null_rate": 1.0
+    },
+    "m_office.name": {
+      "row_count": 5,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 5,
+      "distinct_values": [
+        {
+          "value": "Head Office",
+          "count": 1
+        },
+        {
+          "value": "강남지점",
+          "count": 1
+        },
+        {
+          "value": "대구지점",
+          "count": 1
+        },
+        {
+          "value": "부산지점",
+          "count": 1
+        },
+        {
+          "value": "인천지점",
+          "count": 1
+        }
+      ]
+    },
+    "m_office.hierarchy": {
+      "row_count": 5,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 2,
+      "distinct_values": [
+        {
+          "value": ".1.",
+          "count": 4
+        },
+        {
+          "value": ".",
+          "count": 1
+        }
+      ]
+    },
+    "m_office.opening_date": {
+      "row_count": 5,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 5,
+      "distinct_values": [
+        {
+          "value": "2021-06-05",
+          "count": 1
+        },
+        {
+          "value": "2021-02-10",
+          "count": 1
+        },
+        {
+          "value": "2020-04-20",
+          "count": 1
+        },
+        {
+          "value": "2020-03-15",
+          "count": 1
+        },
+        {
+          "value": "2009-01-01",
+          "count": 1
+        }
+      ]
+    },
+    "m_office.external_id": {
+      "row_count": 5,
+      "null_count": 4,
+      "null_rate": 0.8,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": "1",
+          "count": 1
+        }
+      ]
+    },
+    "m_staff.firstname": {
+      "row_count": 8,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 8,
+      "distinct_values": [
+        {
+          "value": "철수",
+          "count": 1
+        },
+        {
+          "value": "지영",
+          "count": 1
+        },
+        {
+          "value": "재현",
+          "count": 1
+        },
+        {
+          "value": "은지",
+          "count": 1
+        },
+        {
+          "value": "영희",
+          "count": 1
+        },
+        {
+          "value": "소영",
+          "count": 1
+        },
+        {
+          "value": "성훈",
+          "count": 1
+        },
+        {
+          "value": "민수",
+          "count": 1
+        }
+      ]
+    },
+    "m_staff.lastname": {
+      "row_count": 8,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 8,
+      "distinct_values": [
+        {
+          "value": "한",
+          "count": 1
+        },
+        {
+          "value": "최",
+          "count": 1
+        },
+        {
+          "value": "조",
+          "count": 1
+        },
+        {
+          "value": "정",
+          "count": 1
+        },
+        {
+          "value": "이",
+          "count": 1
+        },
+        {
+          "value": "윤",
+          "count": 1
+        },
+        {
+          "value": "박",
+          "count": 1
+        },
+        {
+          "value": "김",
+          "count": 1
+        }
+      ]
+    },
+    "m_staff.display_name": {
+      "row_count": 8,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 8,
+      "distinct_values": [
+        {
+          "value": "김철수",
+          "count": 1
+        },
+        {
+          "value": "박민수",
+          "count": 1
+        },
+        {
+          "value": "윤재현",
+          "count": 1
+        },
+        {
+          "value": "이영희",
+          "count": 1
+        },
+        {
+          "value": "정성훈",
+          "count": 1
+        },
+        {
+          "value": "조은지",
+          "count": 1
+        },
+        {
+          "value": "최지영",
+          "count": 1
+        },
+        {
+          "value": "한소영",
+          "count": 1
+        }
+      ]
+    },
+    "m_staff.mobile_no": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
+    "m_staff.external_id": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
+    "m_staff.email_address": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
+    "m_staff.office_id": {
+      "row_count": 8,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 3,
+      "distinct_values": [
+        {
+          "value": 2,
+          "count": 4
+        },
+        {
+          "value": 3,
+          "count": 3
+        },
+        {
+          "value": 4,
+          "count": 1
+        }
+      ]
+    },
+    "m_staff.is_loan_officer": {
+      "row_count": 8,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 8
+        }
+      ]
+    },
+    "m_staff.organisational_role_enum": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
+    "m_staff.is_active": {
+      "row_count": 8,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 8
+        }
+      ]
+    },
+    "m_staff.joining_date": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
+    "m_staff.organisational_role_parent_staff_id": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
+    "m_staff.image_id": {
+      "row_count": 8,
+      "null_count": 8,
+      "null_rate": 1.0
+    },
     "m_client.account_no": {
       "row_count": 100,
       "null_count": 0,
@@ -7269,6 +7557,784 @@
     "m_loan_reschedule_request.rejected_by_user_id": {
       "row_count": 12,
       "null_count": 12,
+      "null_rate": 1.0
+    },
+    "m_product_loan.fund_id": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.loan_transaction_strategy_code": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": "mifos-standard-strategy",
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.loan_transaction_strategy_name": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": "-",
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.name": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": "긴급대출",
+          "count": 1
+        },
+        {
+          "value": "소액대출",
+          "count": 1
+        },
+        {
+          "value": "일반대출",
+          "count": 1
+        },
+        {
+          "value": "주택대출",
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.short_name": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": "EMG",
+          "count": 1
+        },
+        {
+          "value": "GNL",
+          "count": 1
+        },
+        {
+          "value": "HSG",
+          "count": 1
+        },
+        {
+          "value": "MCR",
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.description": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.currency_code": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": "AED",
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.currency_digits": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 2,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.currency_multiplesof": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.principal_amount": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": 125000000,
+          "count": 1
+        },
+        {
+          "value": 5500000,
+          "count": 1
+        },
+        {
+          "value": 3000000,
+          "count": 1
+        },
+        {
+          "value": 1150000,
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.nominal_interest_rate_per_period": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": 1.5416666666666667,
+          "count": 1
+        },
+        {
+          "value": 1.25,
+          "count": 1
+        },
+        {
+          "value": 0.8333333333333334,
+          "count": 1
+        },
+        {
+          "value": 0.4166666666666667,
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.interest_period_frequency_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 3,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.annual_nominal_interest_rate": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": 18.5,
+          "count": 1
+        },
+        {
+          "value": 15,
+          "count": 1
+        },
+        {
+          "value": 10,
+          "count": 1
+        },
+        {
+          "value": 5,
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.interest_method_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.interest_calculated_in_period_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.allow_partial_period_interest_calcualtion": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.repay_every": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.repayment_period_frequency_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 2,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.number_of_repayments": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": 84,
+          "count": 1
+        },
+        {
+          "value": 24,
+          "count": 1
+        },
+        {
+          "value": 12,
+          "count": 1
+        },
+        {
+          "value": 6,
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.grace_on_principal_periods": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.recurring_moratorium_principal_periods": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.grace_on_interest_periods": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.grace_interest_free_periods": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.amortization_method_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.arrearstolerance_amount": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.grace_on_arrears_ageing": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.days_in_month_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.days_in_year_enum": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.interest_recalculation_enabled": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.is_equal_amortization": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.enable_down_payment": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.disbursed_amount_percentage_for_down_payment": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.enable_accrual_activity_posting": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.days_in_year_custom_strategy": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.enable_income_capitalization": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.capitalized_income_calculation_type": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.capitalized_income_strategy": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.capitalized_income_type": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.enable_buy_down_fee": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.buy_down_fee_calculation_type": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.buy_down_fee_strategy": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.buy_down_fee_income_type": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.min_principal_amount": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 3,
+      "distinct_values": [
+        {
+          "value": 1000000,
+          "count": 2
+        },
+        {
+          "value": 50000000,
+          "count": 1
+        },
+        {
+          "value": 300000,
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.max_principal_amount": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 4,
+      "distinct_values": [
+        {
+          "value": 200000000,
+          "count": 1
+        },
+        {
+          "value": 10000000,
+          "count": 1
+        },
+        {
+          "value": 5000000,
+          "count": 1
+        },
+        {
+          "value": 2000000,
+          "count": 1
+        }
+      ]
+    },
+    "m_product_loan.min_nominal_interest_rate_per_period": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.max_nominal_interest_rate_per_period": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.min_number_of_repayments": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.max_number_of_repayments": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.accounting_type": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 1,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.include_in_borrower_cycle": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.use_borrower_cycle": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.allow_multiple_disbursals": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.max_disbursals": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.max_outstanding_loan_balance": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.allow_full_term_for_tranche": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.start_date": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.close_date": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.external_id": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.overdue_days_for_npa": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.min_days_between_disbursal_and_first_repayment": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.hold_guarantee_funds": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.principal_threshold_for_last_installment": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 50,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.account_moves_out_of_npa_only_on_arrears_completion": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.can_define_fixed_emi_amount": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.is_linked_to_floating_interest_rates": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.allow_variabe_installments": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.sync_expected_with_disbursement_date": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.can_use_for_topup": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.fixed_principal_percentage_per_installment": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.disallow_expected_disbursements": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.allow_approved_disbursed_amounts_over_applied": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.over_applied_calculation_type": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.over_applied_number": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.delinquency_bucket_id": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.enable_installment_level_delinquency": {
+      "row_count": 4,
+      "null_count": 0,
+      "null_rate": 0.0,
+      "distinct_count": 1,
+      "distinct_values": [
+        {
+          "value": 0,
+          "count": 4
+        }
+      ]
+    },
+    "m_product_loan.due_days_for_repayment_event": {
+      "row_count": 4,
+      "null_count": 4,
+      "null_rate": 1.0
+    },
+    "m_product_loan.overdue_days_for_repayment_event": {
+      "row_count": 4,
+      "null_count": 4,
       "null_rate": 1.0
     },
     "m_deposit_account_on_hold_transaction.savings_account_id": {
