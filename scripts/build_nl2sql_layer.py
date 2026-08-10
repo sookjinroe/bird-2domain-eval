@@ -86,7 +86,9 @@ for cid, res in sorted(snap.items()):
         },
         "capability": a.get("capability"),
         "format": a.get("format"),
-        "aggregation": a.get("aggregation"),
+        # aggregation 은 additive 만 옮긴다. suggested 는 additive 에서 유도되는 파생
+        # 필드였고 소비 프롬프트가 안내하지 않아 해석 지침 없이 전달되기만 했다 (2026-08-10).
+        "aggregation": {"additive": (a.get("aggregation") or {}).get("additive")},
         "codedict_available": bool(cd),
     }
     columns.append(entry)
